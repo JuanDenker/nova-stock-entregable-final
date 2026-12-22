@@ -229,6 +229,7 @@
   .orb--cargando { background: var(--warn); }
   .orb--sin-conexion, .orb--sin-modelos { background: var(--muted); }
   .dock__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .dock__tools .btn { flex: 1 1 0; }
   .alert { display: grid; justify-items: start; gap: 8px; margin: 10px 14px 0; padding: 10px 12px; border-radius: 8px; background: var(--bad-bg); color: var(--bad-t); font-size: .83rem; }
   .dock__log { display: flex; flex: 1; flex-direction: column; gap: 14px; min-height: 0; padding: 14px; overflow-y: auto; overscroll-behavior: contain; background: var(--soft); }
   .intro { display: grid; gap: 6px; margin: auto 0; padding: 18px; text-align: center; }
