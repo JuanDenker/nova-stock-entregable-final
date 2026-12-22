@@ -1,0 +1,13 @@
+
+> nova-stock@1.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 18 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.71 kB │ gzip:  0.39 kB
+dist/assets/index-u9tOQZqI.css   16.09 kB │ gzip:  4.43 kB
+dist/assets/index-sx-mwoc9.js   120.34 kB │ gzip: 45.69 kB
+✓ built in 3.36s
