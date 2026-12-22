@@ -28,7 +28,7 @@ Aplicación web para gestionar el inventario de una tienda de celulares. Incluye
 - Node.js 18 o superior y npm.
 - [Ollama](https://ollama.com) instalado y en ejecución.
 - Modelo `qwen2.5-coder:1.5b` (base) y `qwen-coder-juandenker` (personalizado).
-- Versiones usadas: Ollama **[COMPLETAR: `ollama --version`]** · Node.js **[COMPLETAR: `node -v`]**.
+- Versiones usadas: Ollama **0.40.22** · Node.js **v26.15.0**.
 
 ## Instalación y ejecución
 
@@ -112,10 +112,10 @@ nova-stock/
 
 | # | Tarea encomendada | Archivo | Commit |
 | --- | --- | --- | --- |
-| 1 | Corregir el selector de modelo aplastado en el panel de IA | `src/style.css` | **[COMPLETAR]** |
-| 2 | Mejorar el contraste del precio en modo oscuro | `src/style.css` | **[COMPLETAR]** |
-| 3 | Respuesta completa a «¿Qué celulares tienen poco stock?» | `src/composables/useOllama.js` | **[COMPLETAR]** |
-| 4 | Verificación con `npm run build` | — | **[COMPLETAR]** |
+| 1 | Corregir el selector de modelo aplastado en el panel de IA | `src/style.css` | `5acee5e` y `6617bb7` |
+| 2 | Mejorar el contraste del precio en modo oscuro | `src/style.css` | `8f9adea` |
+| 3 | Respuesta completa a «¿Qué celulares tienen poco stock?» | `src/composables/useOllama.js` | `7e76e52` |
+| 4 | Verificación con `npm run build` | `docs/evidencia/build.txt` | `e0a2306` |
 
 Los prompts, los resultados y los ajustes manuales están descritos en el informe IMRyD.
 
@@ -128,21 +128,73 @@ Los prompts, los resultados y los ajustes manuales están descritos en el inform
 | Cifras inventadas por modelos pequeños | Resumen calculado en el cliente y temperatura baja |
 | Modelos con razonamiento | Se detectan por capacidades y se envía `think: false` |
 | Advertencia del editor sobre `line-clamp` | Se añadió la propiedad estándar junto a `-webkit-line-clamp` |
-| Respuesta incompleta sobre stock bajo | Tarea 3 de OpenCode: **[COMPLETAR: resultado final]** |
+| Respuesta incompleta sobre stock bajo | Se añadió una frase calculada con todos los modelos de stock entre 1 y 5 y se indica al modelo que la copie (`7e76e52`) |
 | **[COMPLETAR: otra dificultad real]** | **[COMPLETAR]** |
 
-## Evidencia de funcionamiento
+## Resultados
 
-Las capturas se guardan en `docs/evidencia/`:
+Las capturas de funcionamiento se guardan en `docs/evidencia/`. Cada recuadro indica qué debe mostrar la imagen; al preparar el informe, sustituir el recuadro por la captura correspondiente.
 
-```markdown
-![Ollama](docs/evidencia/ollama.png)
-![Consulta al modelo](docs/evidencia/consulta.png)
-![OpenCode configurado](docs/evidencia/opencode-config.png)
-![OpenCode, tarea 1](docs/evidencia/opencode-tarea1.png)
-```
+> [!WARNING]
+> **Figura 1 · Verificación de Ollama**
+> **Archivo:** `docs/evidencia/figura-01-ollama.png`
+>
+> Captura de la terminal con estos comandos y sus salidas:
+> `ollama --version` · `ollama list` · `curl http://localhost:11434/api/tags`
+>
+> Debe verse la versión de Ollama, los modelos instalados y el JSON que devuelve la API de etiquetas.
 
-**[COMPLETAR: guardar las capturas con estos nombres, pegar aquí las líneas anteriores sin los bloques de código y borrar este aviso]**
+> [!WARNING]
+> **Figura 2 · Consulta real**
+> **Archivo:** `docs/evidencia/figura-02-consulta.png`
+>
+> Pregunta enviada desde el chat y respuesta correcta. El nombre del modelo debe verse en la cabecera del panel de Nova IA.
+>
+> Pregunta sugerida: «¿Qué celulares tienen poco stock?».
+
+> [!WARNING]
+> **Figura 7 · OpenCode configurado**
+> **Archivo:** `docs/evidencia/figura-07-opencode-config.png`
+>
+> Pantalla de configuración de OpenCode con el proveedor y el modelo seleccionados. **Tapar la clave de API** antes de guardar la captura.
+
+> [!WARNING]
+> **Figura 8 · Tarea 1 — Selector de modelo**
+> **Archivo:** `docs/evidencia/figura-08-tarea-1.png` · **Commit:** `5acee5e` y `6617bb7`
+>
+> **Prompt:** «En `src/style.css`, la regla `.select--grow` tiene `flex: 1; min-width: 0` y el selector de modelos del panel Nova IA queda aplastado junto a los botones Actualizar, Exportar y Limpiar. Haz que ocupe una fila completa y los botones queden debajo. Cambia solo CSS.»
+>
+> **Resultado:** el selector ocupa una fila completa y los botones Actualizar, Exportar y Limpiar quedan debajo.
+
+> [!WARNING]
+> **Figura 9 · Tarea 2 — Contraste del precio**
+> **Archivo:** `docs/evidencia/figura-09-tarea-2.png` · **Commit:** `8f9adea`
+>
+> **Prompt:** «En modo oscuro, el precio de las tarjetas usa texto claro sobre el fondo amarillo y se lee mal. Ajusta solo el CSS para que el precio tenga contraste suficiente en ambos temas.»
+>
+> **Resultado:** el precio se lee con claridad en modo claro y en modo oscuro.
+
+> [!WARNING]
+> **Figura 10 · Tarea 3 — Stock bajo**
+> **Archivo:** `docs/evidencia/figura-10-tarea-3.png` · **Commit:** `7e76e52`
+>
+> **Prompt:** «Pregunta a Nova IA: "¿Qué celulares tienen poco stock?" y corrige la respuesta si omite modelos o incluye agotados.»
+>
+> **Resultado:** respuesta completa con todos los celulares de stock entre 1 y 5 unidades y sus cantidades.
+
+> [!WARNING]
+> **Figura 11 · Tarea 4 — Compilación**
+> **Archivo:** `docs/evidencia/figura-11-tarea-4.png` · **Commit:** `e0a2306`
+>
+> **Prompt:** «Ejecuta `npm run build` y verifica que la compilación de producción termine sin errores.»
+>
+> **Resultado:** salida de `npm run build` con el mensaje final de Vite. La salida también queda registrada en `docs/evidencia/build.txt`.
+
+> [!WARNING]
+> **Captura de commits (recomendada)**
+> **Archivo:** `docs/evidencia/commits.png`
+>
+> Captura de `git log --oneline --graph --decorate` donde se vean los commits de las cuatro tareas y de esta documentación. Sirve para demostrar que cada cambio quedó registrado en el repositorio. La versión en texto se guarda en `docs/evidencia/commits.txt`.
 
 ## Limitaciones y mejoras futuras
 
