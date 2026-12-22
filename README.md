@@ -1,93 +1,162 @@
 # Nova Stock — inventario de celulares con IA local (Vue 3 + Ollama)
 
-**Actividad 5 — Diseño Web II: «Integración de IA local con Ollama en un proyecto Vue»**
-**Estudiante:** Juan David Denker Ortega · **Docente:** Ing. Jared López L.
+**Entregable final — Diseño Web II**
+«Proyecto web dinámico con Framework JS e inteligencia artificial para potenciar la presencia digital de emprendimientos locales de Santa Cruz»
 
-Aplicación web para gestionar el inventario de una tienda de celulares, con **Nova IA**, un asistente que responde sobre el stock usando un modelo de lenguaje que corre **en local** con Ollama (sin servicios en la nube).
+**Estudiante:** Juan David Denker Ortega · **Docente:** Ing. Jared López L. · **Fecha:** 21/12/2026
 
-## 1. Proyecto base elegido
+Aplicación web para gestionar el inventario de una tienda de celulares. Incluye **Nova IA**, un asistente que responde preguntas sobre el stock con un modelo de lenguaje que se ejecuta **en local** con Ollama, sin servicios en la nube. El desarrollo se apoyó en **OpenCode** como agente de codificación asistida.
 
-- **Proyecto base:** **[COMPLETAR: nombre del proyecto base]**
-- **Enlace al repositorio original:** **[COMPLETAR: URL]**
+## Enlaces
 
-Sobre esa base se rediseñó la aplicación completa (arquitectura, componentes y sistema visual) y se integró Ollama. Usa Vue 3 (Composition API, `<script setup>`) y Vite; el inventario persiste en `localStorage`.
+| Recurso | Enlace |
+| --- | --- |
+| **Repositorio en GitHub** | **[https://github.com/JuanDenker/nova-stock-entregable-final.git** |
+| Proyecto base utilizado | **https://github.com/JuanDenker/ejemplo_de_proyecto.git** |
+| Informe IMRyD (PDF) | Se entrega en Moodle junto con el ZIP |
 
-## 2. Modelo de Ollama utilizado
+## Funcionalidades
 
-- **Modelo base:** `qwen2.5-coder:1.5b`
-- **Modelo personalizado:** `qwen-coder-juandenker` (creado con un `Modelfile`)
+- **Inventario:** alta, edición y eliminación de productos (con confirmación), validación de formularios, imagen opcional por modelo y persistencia en `localStorage`.
+- **Catálogo:** tarjetas con precio en bolivianos (`Bs.`), medidor de stock y estado (disponible, stock bajo, agotado); búsqueda, filtros por estado, categoría y marca, y orden por nombre, precio o stock.
+- **Indicadores:** valor del inventario, número de modelos, unidades y barra de salud del stock.
+- **Nova IA:** chat con respuestas en tiempo real, selección de modelo, botón Detener, exportación de la conversación a `.txt`, limpieza del historial y preguntas sugeridas.
+- **Interfaz:** modo claro y oscuro, diseño adaptable a móvil, atributos ARIA y respeto a `prefers-reduced-motion`.
+
+## Requisitos
+
+- Node.js 18 o superior y npm.
+- [Ollama](https://ollama.com) instalado y en ejecución.
+- Modelo `qwen2.5-coder:1.5b` (base) y `qwen-coder-juandenker` (personalizado).
+- Versiones usadas: Ollama **[COMPLETAR: `ollama --version`]** · Node.js **[COMPLETAR: `node -v`]**.
+
+## Instalación y ejecución
 
 ```bash
+# 1. Modelo de Ollama
 ollama pull qwen2.5-coder:1.5b
 ollama create qwen-coder-juandenker -f Modelfile
-# o, si ya lo tenías con otro nombre:
-ollama cp qwen-coder-inventario qwen-coder-juandenker
 ollama list
-```
 
-La aplicación elige automáticamente `qwen-coder-juandenker` si está instalado (constante `MODELO_PERSONALIZADO` en `src/composables/useOllama.js`) y muestra su nombre en la cabecera de Nova IA. También permite cambiar de modelo desde un selector.
+# 2. Servicio (si no corre ya como servicio, http://localhost:11434)
+ollama serve
 
-## 3. Instrucciones de ejecución
-
-Requisitos: Node.js 18+, npm y Ollama.
-
-```bash
-ollama serve                 # si no corre ya como servicio (http://localhost:11434)
+# 3. Aplicación
 npm install
 npm run dev
 ```
 
-Abrir `http://localhost:5173`. La URL de Ollama se toma de `VITE_OLLAMA_URL` (ver `.env.example`) o, si no existe, de `http://<host de la página>:11434`. Si se accede desde otra máquina o una VM (`npm run dev -- --host 0.0.0.0`), iniciar Ollama con `OLLAMA_HOST=0.0.0.0 OLLAMA_ORIGINS=* ollama serve`.
+Abrir `http://localhost:5173`. Para generar la versión de producción: `npm run build` (la salida queda en `dist/`).
 
-## 4. Descripción de la integración
+El archivo `Modelfile` está incluido en el repositorio. La aplicación elige automáticamente `qwen-coder-juandenker` si está instalado (constante `MODELO_PERSONALIZADO` en `src/composables/useOllama.js`); también permite cambiar de modelo desde un selector.
 
-**Llamada a la API.** `fetch` a `POST /api/chat` con `stream: true`; el stream NDJSON se lee con `response.body.getReader()` y el texto aparece mientras se genera. Los modelos instalados se listan con `GET /api/tags`.
+### Configuración de la URL de Ollama
 
-**Contexto.** Cada pregunta envía un mensaje de sistema con el inventario en JSON y un resumen calculado en el cliente (total, unidades, valor, más caro, stock bajo y agotados), además de los últimos 4 mensajes de la conversación para que el modelo mantenga el hilo. Temperatura 0.2.
+La URL se toma de `VITE_OLLAMA_URL` (ver `.env.example`) o, si no existe, de `http://<host de la página>:11434`.
 
-**Arquitectura.**
+Si se accede desde otra máquina o una máquina virtual:
 
-| Archivo | Rol |
+```bash
+npm run dev -- --host 0.0.0.0
+OLLAMA_HOST=0.0.0.0 OLLAMA_ORIGINS=* ollama serve
+```
+
+> `OLLAMA_ORIGINS=*` acepta peticiones desde cualquier origen. Úsese solo en una red de pruebas.
+
+## Integración con Ollama
+
+- **Modelos:** `GET /api/tags` lista los modelos instalados.
+- **Chat:** `POST /api/chat` con `stream: true`. La respuesta llega como líneas NDJSON que se leen con `response.body.getReader()`, de modo que el texto aparece mientras se genera. Temperatura 0.2; si el modelo tiene razonamiento se envía `think: false`.
+- **Contexto:** cada pregunta incluye el inventario en JSON, un resumen calculado en el cliente (total, unidades, valor, más caro, stock bajo, agotados y stock por marca) y los últimos 4 mensajes completos.
+- **Estados de conexión:** `cargando`, `listo`, `sin-modelos` y `sin-conexion`.
+- **Estados de generación:** indicador de escritura, cursor durante el streaming y mensajes `completa`, `incompleta` o `detenida`.
+- **Errores:** Ollama apagado o sin permiso de origen (CORS), error HTTP, sin modelos, respuesta vacía o inválida y conexión interrumpida, con opción de reintento.
+- **Cancelación:** botón Detener con `AbortController`.
+
+## Estructura del proyecto
+
+```text
+nova-stock/
+├── docs/evidencia/            capturas de funcionamiento y de OpenCode
+├── public/favicon.svg
+├── src/
+│   ├── components/
+│   │   ├── CatalogPanel.vue   catálogo, filtros, búsqueda y orden
+│   │   ├── CopilotPanel.vue   interfaz de Nova IA
+│   │   ├── ProductModal.vue   alta y edición con validación
+│   │   ├── StatsBento.vue     indicadores del inventario
+│   │   └── ToastHost.vue      avisos de éxito y error
+│   ├── composables/
+│   │   ├── useOllama.js       modelos, streaming, errores y cancelación
+│   │   └── useStore.js        inventario, métricas, persistencia y tema
+│   ├── App.vue · main.js · utils.js · style.css
+├── Modelfile                  definición del modelo personalizado
+├── .env.example               URL opcional de Ollama
+├── index.html · vite.config.js · package.json
+└── README.md
+```
+
+## Diseño visual
+
+- Tema claro con fondo blanco y azules suaves, y tema oscuro alternable desde la cabecera (se recuerda la elección).
+- Sin degradados ni colores neón; el amarillo se reserva para las etiquetas de precio.
+- Animaciones limitadas a los indicadores de carga y a los avisos.
+- Precios con formato `Bs. 1.234,5`; la IA recibe los precios en la misma moneda.
+- Panel de Nova IA fijo en escritorio y hoja inferior en móvil.
+
+## Uso de OpenCode
+
+- **Instalación:** **[COMPLETAR: método, p. ej. `npm install -g opencode-ai`]** · versión **[COMPLETAR: `opencode --version`]**.
+- **Proveedor y modelo:** **[COMPLETAR: OpenCode Zen u OpenRouter, y nombre del modelo]**.
+- **Configuración:** **[COMPLETAR: `opencode.json` o `/connect`; no subir claves al repositorio]**.
+
+| # | Tarea encomendada | Archivo | Commit |
+| --- | --- | --- | --- |
+| 1 | Corregir el selector de modelo aplastado en el panel de IA | `src/style.css` | **[COMPLETAR]** |
+| 2 | Mejorar el contraste del precio en modo oscuro | `src/style.css` | **[COMPLETAR]** |
+| 3 | Respuesta completa a «¿Qué celulares tienen poco stock?» | `src/composables/useOllama.js` | **[COMPLETAR]** |
+| 4 | Verificación con `npm run build` | — | **[COMPLETAR]** |
+
+Los prompts, los resultados y los ajustes manuales están descritos en el informe IMRyD.
+
+## Problemas encontrados y soluciones
+
+| Problema | Solución |
 | --- | --- |
-| `src/composables/useOllama.js` | Toda la lógica de IA: modelos, streaming, historial, errores, cancelación. |
-| `src/composables/useStore.js` | Estado del inventario (CRUD, métricas, persistencia, avisos, modal, panel de IA). |
-| `src/components/CopilotPanel.vue` | Interfaz de **Nova IA**. |
-| `src/components/CatalogPanel.vue` | Catálogo en tarjetas con filtros, orden y búsqueda. |
-| `src/components/StatsBento.vue` | Métricas del inventario. |
-| `src/components/ProductModal.vue` | Alta y edición con validación (`<dialog>` nativo). |
-| `src/components/ToastHost.vue` | Avisos de éxito y error. |
-
-**Estados manejados.**
-- *Conexión:* `cargando`, `listo`, `sin-modelos`, `sin-conexion` (indicador en la barra superior y en el panel).
-- *Generación:* indicador «escribiendo» (tres puntos) y cursor durante el streaming; mensajes `completa`, `incompleta` o `detenida`.
-- *Errores:* Ollama apagado o sin permiso de origen (CORS), error HTTP, sin modelos, respuesta vacía o inválida, conexión interrumpida; con acción de reintento.
-- *Cancelación:* botón **Detener** con `AbortController`.
-
-## 5. Modificaciones visuales
-
-- Tema claro/oscuro con botón en la cabecera para alternar (persiste en `localStorage`). El modo claro usa fondo blanco y una paleta azul suave; el modo oscuro redefine las variables azules, de modo que el modo claro se ve mejor con el fondo blanco.
-- Moneda en bolívares: los precios se muestran con el formato `Bs.` (p. ej. `Bs. 1.234,5`). La IA recibe los precios en Bs. en su resumen y prompt.
-- Panel de métricas tipo *bento*: valor del inventario, modelos, unidades y barra de salud del stock.
-- Catálogo en tarjetas con monograma de marca (o imagen, ver abajo), medidor de stock y etiquetas de estado; filtros por estado y categoría, y orden por nombre, precio o stock.
-- Alta/edición en ventana modal; eliminación con confirmación dentro de la tarjeta.
-- Campo **Imagen del modelo** en el alta/edición (PNG, JPG o WebP; el mismo formato para todos los equipos). La imagen se guarda como data URL, se muestra en la tarjeta y puede quitarse desde el modal.
-- **Nova IA** como panel lateral fijo en escritorio y hoja inferior en móvil, con indicador de «escribiendo…», historial de la sesión, **botones «Exportar» (convención de chat en un archivo `.txt`) y «Limpiar»**, sugerencias rápidas y botón Detener.
-- Responsive, atributos ARIA, foco visible y respeto a `prefers-reduced-motion`.
-
-## 6. Dificultades encontradas y cómo se resolvieron
-
-- **Proyecto incompleto al recibir el rediseño:** faltaban `package.json`, `index.html`, `vite.config.js`, `main.js` y `App.vue`; se reconstruyeron a partir de los imports.
-- **CORS al acceder por IP:** se resolvió iniciando Ollama con `OLLAMA_HOST` y `OLLAMA_ORIGINS`, y añadiendo `VITE_OLLAMA_URL`.
-- **Cifras inventadas por modelos pequeños:** se envía un resumen ya calculado y se baja la temperatura.
-- **Modelos con razonamiento:** se detectan por capacidades y se envía `think: false`.
-- **[COMPLETAR: agregar cualquier otra dificultad real]**
+| Faltaban archivos de arranque al recibir el rediseño | Se reconstruyeron `package.json`, `index.html`, `vite.config.js`, `main.js` y `App.vue` |
+| Bloqueo CORS al acceder por IP | `OLLAMA_HOST`, `OLLAMA_ORIGINS` y `VITE_OLLAMA_URL` |
+| Cifras inventadas por modelos pequeños | Resumen calculado en el cliente y temperatura baja |
+| Modelos con razonamiento | Se detectan por capacidades y se envía `think: false` |
+| Advertencia del editor sobre `line-clamp` | Se añadió la propiedad estándar junto a `-webkit-line-clamp` |
+| Respuesta incompleta sobre stock bajo | Tarea 3 de OpenCode: **[COMPLETAR: resultado final]** |
+| **[COMPLETAR: otra dificultad real]** | **[COMPLETAR]** |
 
 ## Evidencia de funcionamiento
 
-Capturas de una consulta real al modelo local y del listado `ollama list` / `ollama ps`: carpeta `docs/evidencia/`.
+Las capturas se guardan en `docs/evidencia/`:
 
-**[COMPLETAR: agregar capturas, p. ej. `![Consulta](docs/evidencia/consulta.png)`]**
+```markdown
+![Ollama](docs/evidencia/ollama.png)
+![Consulta al modelo](docs/evidencia/consulta.png)
+![OpenCode configurado](docs/evidencia/opencode-config.png)
+![OpenCode, tarea 1](docs/evidencia/opencode-tarea1.png)
+```
+
+**[COMPLETAR: guardar las capturas con estos nombres, pegar aquí las líneas anteriores sin los bloques de código y borrar este aviso]**
+
+## Limitaciones y mejoras futuras
+
+- Los datos se guardan en el navegador y las imágenes ocupan espacio de `localStorage`; un servidor con base de datos resolvería ambas cosas.
+- Un modelo de 1.5B parámetros puede omitir datos aunque se los proporcionemos, por lo que las respuestas deben verificarse.
+- **Inicio de sesión con roles:** un administrador (gestiona productos, ve el valor del inventario y administra usuarios) y un vendedor (consulta el catálogo, usa Nova IA y registra ventas). Requiere servidor, contraseñas cifradas, sesiones, rutas protegidas en Vue y verificación del rol en el servidor.
+- Historial de ventas, alertas de reposición y pruebas automatizadas.
 
 ## Relación con el ODS 8: Trabajo decente y crecimiento económico
 
-Integrar un modelo de lenguaje local aporta al ODS 8 en dos sentidos. Reduce la dependencia de servicios en la nube con costos variables: una tienda pequeña puede tener un asistente inteligente sobre su propio inventario sin pagar por uso ni enviar sus datos a terceros, lo que favorece un crecimiento económico más inclusivo. Además, desarrollar la integración permitió practicar una habilidad cada vez más demandada, el uso de LLMs en aplicaciones web, que mejora la empleabilidad en el sector tecnológico.
+Usar un modelo local y herramientas de código abierto reduce la dependencia de servicios en la nube con costos variables: una tienda pequeña puede contar con un asistente sobre su propio inventario sin pagar por consulta, aunque necesita equipo y mantenimiento. Además, integrar modelos de lenguaje y evaluar críticamente el código generado por un agente desarrolla competencias demandadas en el empleo.
+
+## Uso de herramientas de IA
+
+- **Ollama (local):** modelo de lenguaje de la aplicación.
+- **OpenCode:** agente de codificación para las tareas indicadas arriba.
+- **Claude (Anthropic):** apoyo para la hoja de estilos, la revisión del proyecto y el borrador del informe. El autor revisó y es responsable del contenido entregado.
