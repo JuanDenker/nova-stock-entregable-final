@@ -1,0 +1,7 @@
+* 68f6550 (HEAD -> main) Resultados: añade los recuadros de evidencia
+* e0a2306 OpenCode: registra la verificación de npm run build
+* 7e76e52 OpenCode: completa la respuesta sobre stock bajo
+* 6617bb7 OpenCode: reparte los botones del panel de IA
+* 8f9adea OpenCode: mejora el contraste del precio en modo oscuro
+* 5acee5e OpenCode: corrige el selector de modelo
+* 3ae2628 (origin/main) Rediseño de Nova Stock e integración con Ollama
