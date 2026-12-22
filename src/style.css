@@ -8,6 +8,7 @@
   --line: #dde4f0;
   --line2: #c3cde3;
   --ink: #17203a;
+  --price-ink: #17203a;
   --muted: #55617a;
   --blue: #2f4c7c;
   --blue-d: #243a63;
@@ -167,7 +168,7 @@
   .card__id p { color: var(--muted); font-size: .82rem; }
   .card__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   /* Precio como etiqueta de tienda: el elemento distintivo */
-  .card__price { padding: 3px 11px 3px 15px; background: var(--yellow); font-size: 1.05rem; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; clip-path: polygon(7px 0, 100% 0, 100% 100%, 7px 100%, 0 50%); }
+  .card__price { padding: 3px 11px 3px 15px; background: var(--yellow); color: var(--price-ink); font-size: 1.05rem; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; clip-path: polygon(7px 0, 100% 0, 100% 100%, 7px 100%, 0 50%); }
   .card--agotado .card__price { background: var(--line); color: var(--muted); }
   .tag { color: var(--muted); font-size: .8rem; text-align: right; }
   .meter { height: 5px; overflow: hidden; border-radius: 99px; background: var(--line); }
