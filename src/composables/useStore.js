@@ -1,6 +1,8 @@
 import { computed, ref, watch } from 'vue'
+import SEMILLA from '../data/inventario.json'
 
 const STORAGE_KEY = 'inventario-celulares'
+const VERSION_KEY = 'inventario-celulares-version'
 export const UMBRAL_BAJO = 5
 
 const EJEMPLOS = [
@@ -88,10 +90,11 @@ function notificar(texto, tipo = 'exito') {
 }
 
 function cargar() {
-  const ejemplos = () => EJEMPLOS.map((p) => ({ ...p, img: '' }))
+  const ejemplos = () => SEMILLA.productos.map(normalizar).filter(Boolean)
   try {
     const crudo = localStorage.getItem(STORAGE_KEY)
-    if (crudo === null) return ejemplos()
+    const versionGuardada = localStorage.getItem(VERSION_KEY)
+    if (crudo === null || versionGuardada !== String(SEMILLA.version)) return ejemplos()
     const datos = JSON.parse(crudo)
     if (!Array.isArray(datos)) throw new Error('El inventario guardado no es una lista.')
     const validos = datos.map(normalizar).filter(Boolean)
@@ -114,6 +117,7 @@ watch(
   (lista) => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(lista))
+      localStorage.setItem(VERSION_KEY, String(SEMILLA.version))
     } catch (error) {
       console.error('No se pudo guardar el inventario:', error)
       notificar('No se pudo guardar en este navegador: los cambios podrían perderse al recargar.', 'error')
